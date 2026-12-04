@@ -44,6 +44,8 @@ metric and duplicate run-ID rejection.
 - The CLI returns **0** when the chain verifies, and **1** when the chain
   explicitly fails a link or digest check. Invalid JSON can instead raise
   a Python exception with a nonzero exit status.
+- Every ledger line must contain a JSON object. Arrays, scalars and `null`
+  raise a `ValueError` naming the line, and append leaves the file unchanged.
 - **A nonexistent file verifies as an empty valid chain.** `read()`
   returns `[]` for a missing path. A successful `verify` command is
   therefore *not proof that any run was recorded*. Independently check
