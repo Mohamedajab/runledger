@@ -25,3 +25,18 @@ def test_duplicate_run_id_is_rejected(tmp_path: Path):
     append(path, "run-1", "complete", {})
     with pytest.raises(ValueError, match="already exists"):
         append(path, "run-1", "complete", {})
+
+
+@pytest.mark.parametrize("value", [None, [], "record", 42, True])
+@pytest.mark.parametrize("operation", [verify, lambda path: append(path, "run-2", "complete", {})])
+def test_non_object_record_reports_its_line_without_changing_file(tmp_path, value, operation):
+    path = tmp_path / "runs.jsonl"
+    append(path, "run-1", "complete", {})
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(value) + "\n")
+    original = path.read_bytes()
+
+    with pytest.raises(ValueError, match="line 2.*JSON object"):
+        operation(path)
+
+    assert path.read_bytes() == original

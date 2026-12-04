@@ -22,9 +22,12 @@ def read(path: Path) -> list[dict]:
     records = []
     for number, line in enumerate(path.read_text("utf-8").splitlines(), 1):
         try:
-            records.append(json.loads(line))
+            record = json.loads(line)
         except json.JSONDecodeError as error:
             raise ValueError(f"invalid JSON on line {number}") from error
+        if not isinstance(record, dict):
+            raise ValueError(f"line {number}: record must be a JSON object")
+        records.append(record)
     return records
 
 
